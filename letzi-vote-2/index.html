@@ -1248,7 +1248,7 @@ function shutSmooth(M, known, pinned) {
       var sk = null;
       var K = 0.5;
       var S = { bc: bkc, band: cg, ink: ci, n50: cw };
-      d.front = vec('front', 158.5, 87, 62, S);
+      d.front = vec('front', 148, 82, 76.7, S);
       d.back = onGreen ? vec('n50', 96, 64, 98, S) : vec('bcl', 92, 68, 116, S);
       /* wearer's left sleeve: "BC Letzi" lettering (own transparent layer, drawn over the solid sleeve colour) */
       if (onGreen) { var stx = vec('bcl', 82, 256, 126, { bc: cg, ink: ci }); d.sleeveText = { front: stx, back: stx }; }
