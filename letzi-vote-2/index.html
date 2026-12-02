@@ -1128,7 +1128,10 @@ function shutSmooth(M, known, pinned) {
     var mi = PRESETS.findIndex(function (q) { return q.id === 'mine'; }), fx = {"id": "slashshuttle", "name": "Slash Shuttle", "bold": true, "collar": false, "body": "base", "rib": null, "cuff": null, "hem": null, "pal": {"base": "#FFFFFF", "main": "#15603F", "dark": "#0B3D2E", "light": "#1F7A52", "accent": "#4F9373"}, "layers": [{"type": "slash", "slot": "light", "slot2": "main", "on": true, "inv": true, "vs": 0.75}, {"type": "shutWing2", "slot": "white", "slot2": "club", "on": true, "fl": 1.3, "sx": 0, "bl": 0.95, "ln": 0.21, "cp": -0.14, "sh": 0, "en": -0.05, "sp": 0.9, "ar": 0.4, "tw": -0.9, "rt": 42, "cx": 0.28}], "desc": "Torn green slash pattern fading towards the hem, with a closed shuttle (solid skirt and thread band) turned across the chest and shoulder.", "text": "base", "shield": false, "fside": "left", "fy": 0, "fxo": 6.4, "btx": 0, "bty": -4, "bts": 0.95}, cp = JSON.parse(JSON.stringify(fx));
     cp.id = 'mine'; cp.name = 'My Design'; cp.desc = 'Your own design: it starts as a copy of Slash Shuttle. Change anything in Customise; every change is saved automatically. Use "Save as a new design" to keep a version under its own name.';
     var dw = {"id": "c_mwv8h5ci", "name": "Double Winged Slash V2", "bold": true, "collar": false, "body": "base", "rib": null, "cuff": null, "hem": null, "pal": {"base": "#FFFFFF", "main": "#15603F", "dark": "#0B3D2E", "light": "#1F7A52", "accent": "#4F9373"}, "layers": [{"type": "slash", "slot": "light", "slot2": "main", "on": true, "inv": true, "vs": 0.75}, {"type": "shutWing2", "slot": "white", "slot2": "club", "on": true, "sx": -0.085, "bl": 1.1, "ln": 1.13, "cp": -0.14, "sh": 1, "ar": 0.55, "tw": -1.05, "rt": 358, "cx": 0.08, "en": 0, "sp": 1, "mvx": -23, "mvy": 27}], "desc": "Torn green slash pattern on a white shirt with a double wing of feathers (a pale second row behind the white one) turned across the chest and shoulder.", "text": "base", "shield": false, "fside": "left", "fy": 0, "fxo": 6.4, "btx": 0, "bty": 38, "bts": 0.9};
-    PRESETS.splice(mi, 1, fx, dw, cp);
+    var fv = JSON.parse(JSON.stringify(fx)); fv.id = 'slashshuttle2'; fv.name = 'Slash Shuttle V2'; fv.rib = 'base'; fv.cuff = 'base'; fv.fmark = 'BC Letzi';
+    fv.desc = 'Slash Shuttle with white cuffs and a white neck band, and BC Letzi on the chest instead of BCL.';
+    var tv = []; for (var q = 1; q <= 10; q++) { var z = JSON.parse(JSON.stringify(fv)); z.id = 'tv' + q; z.name = 'Front mark ' + q; z.fmv = q; tv.push(z); }  /*TMPTV*/
+    PRESETS.splice.apply(PRESETS, [mi, 1, fx, fv, dw, cp].concat(tv));
   })();
   /* voting round: its name is sent with every rating; SUBSET (a list of design ids) limits the designs shown */
   var ROUND = 'Round 2', SUBSET = ["handB", "fade", "yoke", "panels", "slash", "slashshuttle", "c_mwv8h5ci", "flow"];
@@ -1170,8 +1173,29 @@ function shutSmooth(M, known, pinned) {
         '<circle cx="0" cy="11.5" r="2.6" fill="' + tcol + '"/></g>';
     };
     var fp = sp.crestAt || [190, 103], fx = (sp.fside === 'left' ? 104 : (sp.fside === 'right' ? 196 : fp[0])) + (sp.fxo || 0), fy = fp[1] + (sp.fy || 0), tF = sp.tcF ? C(sp.tcF) : null, tT = sp.tcT ? C(sp.tcT) : null, tN = sp.tcN ? C(sp.tcN) : null;
+    var FMDX = { 1: 2, 2: 2, 3: 9, 4: 7, 5: 8, 6: 3, 7: 8, 8: 2, 9: 9, 10: 8 };
+    var fmk = function (v) { return '<g transform="translate(' + (FMDX[v] || 0) + ' 0)">' + fmk0(v) + '</g>'; };
+    var fmk0 = function (v) {
+      var f = TS, c = tF || tcol, k = function (n) { return n * f; };
+      var t = function (x, y, size, ls, str, extra) { return T(x, y, k(size), k(ls), c, str, extra || ''); };
+      var st = function (d, w, extra) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round"' + (extra || '') + '/>'; };
+      var id = gid();
+      switch (v) {
+        case 1: return t(0, 4, 24, 1, 'BC') + t(0, 13, 8.5, 3.2, 'LETZI');
+        case 2: return t(0, 3, 24, 1, 'BC') + st('M-17,7 H17', 0.9) + t(0, 15, 8.5, 3.4, 'LETZI');
+        case 3: return t(-17, 6, 24, 1, 'BC') + st('M0,-8 V8', 0.9) + t(19, 6, 10, 1.6, 'LETZI');
+        case 4: return '<g transform="rotate(-9)">' + t(0, 6, 17, 1, 'BC Letzi', ' font-style="italic"') + st('M-22,10.5 H22', 1) + '</g>';
+        case 5: { var o = '', ch = 'BC LETZI', R = 30, stp = 5.6, n = ch.length, q, ang; for (q = 0; q < n; q++) { if (ch[q] === ' ') continue; ang = (q - (n - 1) / 2) * stp / R; o += '<g transform="translate(' + (R * Math.sin(ang)).toFixed(2) + ' ' + (R + 1 - R * Math.cos(ang)).toFixed(2) + ') rotate(' + (ang * 57.3).toFixed(1) + ')">' + t(0, 0, 14, 0, ch[q]) + '</g>'; } return o + st('M-19,12 Q0,6 19,12', 0.9); }
+        case 6: return '<circle r="18" fill="none" stroke="' + c + '" stroke-width="1.4"/><circle r="15.2" fill="none" stroke="' + c + '" stroke-width="0.5"/>' + t(0, 3, 17, 0.6, 'BC') + t(0, 11, 5.6, 1.9, 'LETZI');
+        case 7: return '<rect x="-26" y="-9" width="52" height="19" rx="9.5" fill="none" stroke="' + c + '" stroke-width="1.3"/>' + t(0, 3.8, 10.5, 1.1, 'BC LETZI');
+        case 8: return t(0, 3, 27, 0.5, 'BC') + t(0, 15, 13, 0.8, 'Letzi', ' font-style="italic"') + st('M-17,17.5 Q0,21 17,15.5', 1.2);
+        case 9: return t(-17, 6, 22, 1, 'BC') + st('M-2,-8 L-6,10', 1.1) + t(15, 6, 12.5, 1.4, 'LETZI');
+        case 10: return st('M-21,-7 H21', 0.9) + st('M-21,10 H21', 0.9) + t(0, 5, 11.5, 2.2, 'BC LETZI');
+      }
+      return '';
+    };
     var crest = patch(190, 102, 30, 18) + '<g transform="translate(' + fx + ' ' + fy + ')">' + (sp.shield ? ln('M-14,-14 L14,-14 L14,3 Q14,11 0,17 Q-14,11 -14,3Z', 1.6) : '') +
-      T(0, sp.shield ? 4 : 5, (sp.shield ? 11 : 14) * TS, (sp.shield ? 1.2 : 1.8) * TS, tF || tcol, 'BCL', hc ? ' stroke="' + hc + '" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"' : '') + '</g>';
+      (sp.fmv ? fmk(sp.fmv) : T(0, sp.shield ? 4 : (sp.fmark ? 7 : 5), (sp.shield ? 11 : (sp.fmark ? (sp.fmark.length > 3 ? 15 : 21) : 14)) * TS, (sp.shield ? 1.2 : (sp.fmark ? (sp.fmark.length > 3 ? 0.8 : 1.2) : 1.8)) * TS, tF || tcol, sp.fmark || 'BCL', hc ? ' stroke="' + hc + '" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"' : '')) + '</g>';
     var crest2 = sp.crestAt ? (function () {
       var cc = tF || (sp.text ? C(sp.text) : ink(C(sp.crestOn || 'main'))), bg = C(sp.crestOn || 'main'), cs = sp.crestShuttle, sh = '';
       if (cs) {
@@ -1923,7 +1947,17 @@ function shutSmooth(M, known, pinned) {
     /* ---------- 3D garment: free T-shirt mesh, designs projected from front and back ---------- */
   var h3U = { on: { value: 0 }, c1: { value: null }, c2: { value: null }, cx: { value: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }, cy: { value: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] } };
   var gl = null, scene, camera, group, mats = {}, cache = {}, mapBF = { value: null }, mapBB = { value: null }, ovF = { value: null }, ovB = { value: null }, EMPTYT = null, cuffU = { value: null }, cuffWU = { value: 9 }, hemU = { value: null }, hemW = { value: 0 }, sleeveU = { value: null }, sleeveLU = { value: null }, stripeCU = { value: null }, stripeLU = { value: null }, stripeOnU = { value: 0 }, sleeveOn = { value: 0 };
-  var target = null, targetX = null, dragging = false, zoom = 1, baseZ = 740, fitDim = null;
+  var target = null, targetX = null, dragging = false, zoom = 1, baseZ = 740, fitDim = null, autoCentre = true, cpts = null;
+  /* keep the shirt centred in the frame: its silhouette (a sample of its vertices, as the camera sees it) is moved to the middle of the view */
+  function centreStep(k) {
+    if (!gl || !meshF) return;
+    if (!cpts) { var o = []; [meshF, meshB].forEach(function (m) { var a = m.geometry.attributes.position, st = Math.max(1, Math.floor(a.count / 1500)); for (var i = 0; i < a.count; i += st) o.push(a.getX(i), a.getY(i), a.getZ(i)); }); cpts = new Float32Array(o); }
+    var v = new THREE.Vector3(), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, i;
+    group.updateMatrixWorld(true); camera.updateMatrixWorld(true);
+    for (i = 0; i < cpts.length; i += 3) { v.set(cpts[i], cpts[i + 1], cpts[i + 2]).applyMatrix4(group.matrixWorld).project(camera); if (v.x < x0) x0 = v.x; if (v.x > x1) x1 = v.x; if (v.y < y0) y0 = v.y; if (v.y > y1) y1 = v.y; }
+    var t = Math.tan(camera.fov * Math.PI / 360) * camera.position.z;
+    group.position.x -= (x0 + x1) / 2 * t * camera.aspect * k; group.position.y -= (y0 + y1) / 2 * t * k;
+  }
   var RINGS = [[[0.1604,-0.0114,-0.0201],[0.1604,-0.0114,-0.021],[0.1605,-0.0115,-0.0213],[0.1604,-0.0113,-0.0215],[0.1604,-0.0115,-0.0252],[0.1604,-0.0117,-0.0309],[0.1609,-0.0117,-0.0387],[0.1624,-0.0111,-0.0476],[0.1641,-0.0106,-0.0531],[0.1656,-0.0102,-0.0564],[0.1676,-0.0096,-0.0603],[0.1691,-0.0092,-0.0626],[0.1711,-0.0086,-0.0652],[0.1736,-0.0079,-0.0677],[0.1761,-0.0071,-0.0699],[0.1814,-0.0056,-0.0734],[0.1838,-0.0049,-0.0745],[0.1878,-0.0037,-0.076],[0.1909,-0.0028,-0.0768],[0.1938,-0.002,-0.0772],[0.1978,-0.0009,-0.0774],[0.2011,0.0,-0.0774],[0.2049,0.0011,-0.0769],[0.2086,0.0021,-0.0762],[0.2145,0.0038,-0.0746],[0.2198,0.0054,-0.0723],[0.2232,0.0064,-0.0707],[0.2267,0.0074,-0.0689],[0.2335,0.0094,-0.064],[0.2391,0.0112,-0.0594],[0.2456,0.0131,-0.0531],[0.2503,0.0146,-0.048],[0.2552,0.0162,-0.0416],[0.2594,0.0176,-0.0349],[0.2629,0.0187,-0.029],[0.2651,0.0195,-0.0248],[0.2681,0.0206,-0.0171],[0.269,0.0208,-0.0135],[0.2697,0.0211,-0.0093],[0.2699,0.0211,-0.0054],[0.2696,0.021,-0.0014],[0.2689,0.0208,0.0021],[0.2674,0.0203,0.0057],[0.2656,0.0196,0.0089],[0.2632,0.0188,0.0118],[0.2606,0.018,0.0141],[0.2573,0.0169,0.0162],[0.2539,0.0158,0.0179],[0.2494,0.0144,0.0195],[0.2468,0.0135,0.0203],[0.2393,0.0111,0.0215],[0.2244,0.0061,0.0231],[0.2207,0.0048,0.0233],[0.2136,0.0025,0.0242],[0.2094,0.0009,0.0245],[0.2033,-0.0013,0.025],[0.1956,-0.0041,0.0251],[0.1892,-0.0063,0.0243],[0.1848,-0.0077,0.0232],[0.1819,-0.0087,0.0219],[0.1768,-0.0103,0.0191],[0.1737,-0.0112,0.0166],[0.1695,-0.0121,0.0121],[0.1662,-0.0128,0.0069],[0.1649,-0.0129,0.004],[0.1637,-0.013,0.0009],[0.1622,-0.0129,-0.0041],[0.1615,-0.0127,-0.0081],[0.1607,-0.0119,-0.0163]],[[-0.1603,-0.0066,-0.0186],[-0.1607,-0.0073,-0.0124],[-0.1618,-0.008,-0.005],[-0.1635,-0.0082,0.0015],[-0.1649,-0.0082,0.0049],[-0.1668,-0.0083,0.0085],[-0.17,-0.0076,0.013],[-0.1722,-0.0071,0.0153],[-0.1746,-0.0066,0.0175],[-0.1771,-0.006,0.0193],[-0.1798,-0.0053,0.0209],[-0.1845,-0.0042,0.0229],[-0.1885,-0.0028,0.0239],[-0.1916,-0.0019,0.0244],[-0.1979,0.0002,0.0247],[-0.2031,0.0018,0.0243],[-0.2101,0.0044,0.0233],[-0.2207,0.0079,0.0214],[-0.2263,0.0098,0.0204],[-0.2388,0.014,0.0183],[-0.2483,0.0169,0.0164],[-0.2519,0.0181,0.0154],[-0.2556,0.0193,0.0142],[-0.259,0.0204,0.0126],[-0.2622,0.0214,0.0107],[-0.2652,0.0223,0.0083],[-0.2676,0.0232,0.0056],[-0.2697,0.0238,0.0025],[-0.271,0.0243,-0.0009],[-0.2717,0.0245,-0.0046],[-0.2719,0.0245,-0.0084],[-0.2715,0.0244,-0.0123],[-0.2705,0.024,-0.0161],[-0.2693,0.0236,-0.0198],[-0.2677,0.0231,-0.0233],[-0.265,0.0223,-0.0282],[-0.2615,0.021,-0.0337],[-0.2583,0.02,-0.0381],[-0.2531,0.0183,-0.0446],[-0.2491,0.017,-0.0493],[-0.2444,0.0156,-0.0543],[-0.2392,0.014,-0.0593],[-0.2347,0.0126,-0.0632],[-0.2297,0.0108,-0.067],[-0.225,0.0097,-0.0699],[-0.2215,0.0087,-0.0718],[-0.2179,0.0077,-0.0734],[-0.2145,0.0067,-0.0747],[-0.2076,0.005,-0.0765],[-0.2033,0.0037,-0.0772],[-0.1969,0.0021,-0.0775],[-0.1928,0.001,-0.0773],[-0.1894,0.0001,-0.0766],[-0.1863,-0.0007,-0.0757],[-0.1832,-0.0015,-0.0744],[-0.1802,-0.0022,-0.0729],[-0.1774,-0.0029,-0.0711],[-0.1749,-0.0036,-0.069],[-0.1723,-0.0042,-0.0666],[-0.1701,-0.0047,-0.0642],[-0.168,-0.0052,-0.0616],[-0.1659,-0.0059,-0.0581],[-0.1636,-0.0062,-0.0527],[-0.1618,-0.0065,-0.047],[-0.1607,-0.0068,-0.0415],[-0.1603,-0.0066,-0.0375],[-0.1599,-0.0064,-0.031],[-0.16,-0.0063,-0.0286],[-0.1599,-0.0062,-0.0274],[-0.16,-0.0061,-0.0262],[-0.1599,-0.0061,-0.0257],[-0.1599,-0.006,-0.0243],[-0.16,-0.006,-0.0236],[-0.1599,-0.0061,-0.0235],[-0.16,-0.0063,-0.0214],[-0.1602,-0.0063,-0.0207],[-0.1602,-0.0065,-0.0197]]];
   var SLEEVE_SMOOTH = 8, SLEEVE_TOP = 1e9;
   var TEXPAD = 30;   /* the body textures are TEXPAD units wider on each side, so the unfolded sleeves have room */
@@ -2167,7 +2201,7 @@ var TEE = (function () {
     b.innerHTML = on ? FS_ICO.off : FS_ICO.on; b.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); b.title = b.getAttribute('aria-label');
     if (on) { try { if (st.requestFullscreen) { var p = st.requestFullscreen(); fsApi = true; if (p && p.catch) p.catch(function () { fsApi = false; }); } } catch (e) { fsApi = false; } }
     else { try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {} fsApi = false; }
-    zoom = 1; if (gl) { group.position.x = 0; group.position.y = -4; size(); }
+    zoom = 1; autoCentre = true; if (gl) { group.position.x = 0; group.position.y = -4; size(); centreStep(1); }
   }
   $('bFull').innerHTML = FS_ICO.on;
   $('bFull').addEventListener('click', function () { setFull(!$('stage').classList.contains('full')); });
@@ -2180,7 +2214,7 @@ var TEE = (function () {
     gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     gl.outputEncoding = THREE.sRGBEncoding;
     scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(28, 1, 10, 3000);
+    camera = new THREE.PerspectiveCamera(28, 1, 10, 9000);
     gl.toneMapping = THREE.NoToneMapping;
     scene.add(new THREE.HemisphereLight(0xffffff, 0xaab5b0, 0.30));
     var key = new THREE.DirectionalLight(0xfff6ea, 0.72); key.position.set(-260, 340, 520); scene.add(key);
@@ -2261,17 +2295,17 @@ var TEE = (function () {
     })();
 
     group.rotation.set(0, 0, 0); group.position.set(0, 0, 0); group.updateMatrixWorld(true);
-    (function () { var bx = new THREE.Box3().setFromObject(group), v = new THREE.Vector3(); bx.getSize(v); fitDim = { w: v.x, h: v.y, d: v.z }; })();
+    (function () { var bx = new THREE.Box3().setFromObject(group), v = new THREE.Vector3(); bx.getSize(v); fitDim = { w: v.x, h: v.y, d: v.z }; var cc = new THREE.Vector3(); bx.getCenter(cc); window.__bc = [cc.x, cc.y, cc.z, v.x, v.y, v.z]; })();
     group.rotation.x = 0.06; group.rotation.y = 0.5;
     group.position.y = -4;
-    size();
+    size(); autoCentre = true; for (var ci = 0; ci < 4; ci++) centreStep(1);
     new ResizeObserver(size).observe($('stage'));
 
     var canvas = $('gl'), px = 0, py = 0;
     /* pointers: one finger/mouse = rotate and tilt; two fingers = pinch to zoom and drag to move the shirt in the frame; wheel = zoom; double tap/click = reset zoom */
     var pts = {}, pinch = null;
     function npts() { return Object.keys(pts).length; }
-    function setZoom(z) { zoom = Math.max(0.7, Math.min(5, z)); camera.position.z = baseZ / zoom; camera.updateProjectionMatrix(); }
+    function setZoom(z) { zoom = Math.max(0.5, Math.min(4, z)); camera.position.z = baseZ / zoom; camera.updateProjectionMatrix(); }
     function pinchState() {
       var k = Object.keys(pts), a = pts[k[0]], b = pts[k[1]];
       return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
@@ -2289,9 +2323,9 @@ var TEE = (function () {
         var s = pinchState();
         setZoom(pinch.z * s.d / pinch.d);
         var k = worldPerPx();
-        group.position.x = Math.max(-300, Math.min(300, pinch.gx + (s.mx - pinch.mx) * k));
-        group.position.y = Math.max(-400, Math.min(400, pinch.gy - (s.my - pinch.my) * k));
-        window.__noTap = Date.now();
+        group.position.x = Math.max(-fitDim.w, Math.min(fitDim.w, pinch.gx + (s.mx - pinch.mx) * k));
+        group.position.y = Math.max(-fitDim.h, Math.min(fitDim.h, pinch.gy - (s.my - pinch.my) * k));
+        autoCentre = false; window.__noTap = Date.now();
         return;
       }
       group.rotation.y += (e.clientX - px) * 0.012; px = e.clientX;
@@ -2310,7 +2344,7 @@ var TEE = (function () {
     };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
     canvas.addEventListener('wheel', function (e) { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
-    canvas.addEventListener('dblclick', function () { setZoom(1); group.position.x = 0; group.position.y = -4; });
+    canvas.addEventListener('dblclick', function () { setZoom(1); autoCentre = true; });
     (function loop() {
       requestAnimationFrame(loop);
       if (!dragging && targetX !== null) {
@@ -2321,6 +2355,7 @@ var TEE = (function () {
         var dl = target - group.rotation.y; group.rotation.y += dl * 0.12;
         if (Math.abs(dl) < 0.002) { group.rotation.y = target; target = null; }
       }
+      if (autoCentre && !dragging) centreStep(0.2);
       if (pop < 1) { pop = Math.min(1, pop + 0.06); var ez = 1 - Math.pow(1 - pop, 3); group.scale.setScalar(0.955 + 0.045 * ez); }
       gl.render(scene, camera);
     })();
