@@ -2176,9 +2176,10 @@ var TEE = (function () {
     var st = $('stage'), w = st.clientWidth, h = st.clientHeight;
     gl.setSize(w, h, false); camera.aspect = w / h;
     baseZ = (w / h < 1 ? 800 : 740);
-    if (st.classList.contains('full') && fitDim) {   /* full screen: frame the whole shirt with a small margin */
-      var t = Math.tan(camera.fov * Math.PI / 360);
-      baseZ = Math.max(fitDim.h / (2 * t), fitDim.w / (2 * t * camera.aspect)) * 1.08 + fitDim.d / 2;
+    if (fitDim) {   /* frame the whole shirt (width and height, with the turn of the first view) with a margin, in any frame shape */
+      var t = Math.tan(camera.fov * Math.PI / 360), full = st.classList.contains('full');
+      baseZ = Math.max(fitDim.h / (2 * t), (fitDim.w * (full ? 1 : 1.0)) / (2 * t * camera.aspect)) * (full ? 1.08 : 1.0) + fitDim.d / 2;
+      if (!full && baseZ < 740) baseZ = 740;
     }
     camera.position.z = baseZ / zoom; camera.updateProjectionMatrix();
   }
