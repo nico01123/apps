@@ -218,6 +218,23 @@ body.surveymode .viewer, body.surveymode .wrap > section:not(#survey) { display:
 .rank .bar i { display: block; height: 100%; background: var(--accent); }
 .rank em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; text-align: right; }
 #info { display: none !important; }
+/* phones: design, score and comment fit on one screen without scrolling */
+@media (max-width: 760px) {
+  .wrap { padding-top: 8px !important; padding-bottom: 8px !important; }
+  header { margin: 0 0 6px !important; }
+  header h1 { font-size: 18px !important; line-height: 1.15 !important; margin: 0 !important; }
+  header .lede { display: none !important; }
+  .viewer { gap: 8px !important; }
+  .stage3d { position: relative !important; height: 31vh !important; height: clamp(150px, calc(100dvh - 432px), 48dvh) !important; min-height: 150px !important; box-shadow: none !important; }
+  .thumbs { gap: 6px !important; padding-bottom: 2px !important; }
+  .thumbs button { flex: 0 0 66px !important; padding: 4px 2px !important; }
+  .thumbs svg { width: 44% !important; }
+  .thumbs small { font-size: 9px !important; line-height: 1.1 !important; }
+  .fb { padding: 10px 12px !important; gap: 7px !important; }
+  .fb h4 { font-size: 14px !important; }
+  .fb h4 + p.none { display: none !important; }
+  .fb textarea { min-height: 44px !important; height: 44px !important; }
+}
 </style>
 
 <div class="wrap">
